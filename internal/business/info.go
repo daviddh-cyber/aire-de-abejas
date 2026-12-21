@@ -26,6 +26,7 @@ type Info struct {
 	// MapsQuery es lo que se busca en Google Maps: idealmente las coordenadas del pin ("-35.123,-58.456")
 	MapsQuery string
 
+	// BookingURL es a donde llevan los botones de "Reservar": el link de cal.com o "/turnos"
 	BookingURL string
 }
 

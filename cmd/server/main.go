@@ -9,13 +9,15 @@ import (
 	"os/signal"
 	"syscall"
 	"time"
-	// incluye las zonas horarias en el binario: los turnos se manejan en hora argentina
-	_ "time/tzdata"
 
+	"airedeabejas/db/migrations"
+	"airedeabejas/internal/booking"
 	"airedeabejas/internal/business"
 	"airedeabejas/internal/config"
+	"airedeabejas/internal/database"
 	"airedeabejas/internal/handler"
 	"airedeabejas/internal/middleware"
+	"airedeabejas/internal/repository"
 )
 
 func main() {
@@ -31,11 +33,33 @@ func run() error {
 		return err
 	}
 
-	info := business.Default(cfg.BookingURL)
+	db, err := database.Open(context.Background(), cfg.DatabaseURL)
+	if err != nil {
+		return err
+	}
+	defer db.Close()
+
+	// la base se prepara siempre, aunque todavia se use cal.com: asi ya esta lista para el cambio
+	if err := database.Migrate(context.Background(), db, migrations.FS); err != nil {
+		return err
+	}
+
+	// con BOOKING_URL vacio, los botones de "Reservar" llevan a /turnos y esas rutas se activan;
+	// bookingService queda en nil mientras se use cal.com
+	var bookingService handler.BookingService
+	bookingURL := cfg.BookingURL
+	if cfg.OwnBooking() {
+		bookingService = booking.NewService(repository.NewBookingRepository(db))
+		bookingURL = "/turnos"
+		log.Println("Turnos: sistema propio en /turnos")
+	} else {
+		log.Println("Turnos: los botones llevan a cal.com")
+	}
+	info := business.Default(bookingURL)
 
 	server := &http.Server{
 		Addr:    cfg.Addr,
-		Handler: middleware.Logging(handler.New(info)),
+		Handler: middleware.Logging(handler.New(info, bookingService)),
 		// limites de tiempo: la pagina va a estar expuesta a internet y sin ellos
 		// una conexion lenta o malintencionada puede quedar abierta para siempre
 		ReadHeaderTimeout: 5 * time.Second,

@@ -1,0 +1,10 @@
+version: "2"
+sql:
+  - engine: "postgresql"
+    # las migraciones son el esquema: sqlc las lee en orden y usa solo las que crean o cambian tablas
+    schema: "db/migrations/"
+    queries: "db/queries/"
+    gen:
+      go:
+        package: "sqlc"
+        out: "db/sqlc/"

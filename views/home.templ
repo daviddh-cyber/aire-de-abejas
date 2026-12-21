@@ -15,7 +15,7 @@ templ Home(info business.Info) {
 		@care()
 		@gallery()
 		@prices()
-		@booking(info)
+		@bookingSection(info)
 		@faq()
 		@location(info)
 		if info.WhatsAppNumber != "" {
@@ -105,7 +105,7 @@ templ prices() {
 }
 
 // booking lleva a cal.com mientras no este el sistema de turnos propio (paso 2 del plan)
-templ booking(info business.Info) {
+templ bookingSection(info business.Info) {
 	<section id="reservar" class="section section-accent">
 		<div class="container narrow">
 			<h2>Reservá tu turno</h2>

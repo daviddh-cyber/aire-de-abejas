@@ -3,6 +3,7 @@ package views
 import "airedeabejas/internal/business"
 
 // Layout es la estructura comun de las paginas: cabecera con el menu, el contenido y el pie.
+// Los links del menu empiezan con "/" para que funcionen tambien desde /turnos.
 // Las etiquetas og:* arman la vista previa cuando el link se comparte por WhatsApp o Instagram.
 // htmx se sirve desde /static (no desde una CDN) para que la pagina no dependa de otro sitio.
 templ Layout(info business.Info, title string) {
@@ -23,15 +24,15 @@ templ Layout(info business.Info, title string) {
 		<body>
 			<header class="site-header">
 				<div class="container header-inner">
-					<a href="#inicio" class="brand">{ info.Name }</a>
+					<a href="/" class="brand">{ info.Name }</a>
 					<nav aria-label="Secciones">
 						<ul class="nav-list">
-							<li><a href="#que-es">Qué es</a></li>
-							<li><a href="#la-sesion">La sesión</a></li>
-							<li><a href="#precios">Precios</a></li>
-							<li><a href="#preguntas">Preguntas</a></li>
-							<li><a href="#donde">Dónde estamos</a></li>
-							<li><a href="#reservar" class="nav-cta">Reservar</a></li>
+							<li><a href="/#que-es">Qué es</a></li>
+							<li><a href="/#la-sesion">La sesión</a></li>
+							<li><a href="/#precios">Precios</a></li>
+							<li><a href="/#preguntas">Preguntas</a></li>
+							<li><a href="/#donde">Dónde estamos</a></li>
+							<li><a href="/#reservar" class="nav-cta">Reservar</a></li>
 						</ul>
 					</nav>
 				</div>

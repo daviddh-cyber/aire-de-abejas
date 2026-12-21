@@ -3,6 +3,7 @@
 # las claves llegan al contenedor desde env_file en docker-compose.yml, no dentro de la imagen
 .env
 bin
-# se generan adentro de la imagen con `go tool templ generate`
+# se generan adentro de la imagen con sqlc y templ
+db/sqlc
 views/*_templ.go
 views/*_templ.txt

@@ -5,7 +5,9 @@
 /bin/
 *.exe
 
-# los genera `make generate` desde views/*.templ; versionarlos permitiria que queden desactualizados
+# los genera `make generate`: db/sqlc desde db/migrations y db/queries, y los _templ.go desde views/*.templ;
+# versionarlos permitiria que queden desactualizados
+db/sqlc/
 views/*_templ.go
 # los genera `make watch`
 views/*_templ.txt

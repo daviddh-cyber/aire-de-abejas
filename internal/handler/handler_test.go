@@ -14,7 +14,7 @@ func newTestHandler() http.Handler {
 	info := business.Default("https://cal.com/prueba")
 	info.WhatsAppNumber = "5491100000000"
 	info.Email = "hola@ejemplo.com"
-	return New(info)
+	return New(info, nil)
 }
 
 func TestRoutes(t *testing.T) {
@@ -59,7 +59,7 @@ func TestRoutes(t *testing.T) {
 
 // sin numero de WhatsApp, el boton no tiene que aparecer
 func TestHomeWithoutWhatsApp(t *testing.T) {
-	h := New(business.Default("https://cal.com/prueba"))
+	h := New(business.Default("https://cal.com/prueba"), nil)
 	rec := httptest.NewRecorder()
 
 	h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/", nil))
