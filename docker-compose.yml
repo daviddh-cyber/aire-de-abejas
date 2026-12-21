@@ -1,0 +1,35 @@
+# version de produccion: la aplicacion y Caddy, que atiende HTTPS y le pasa los pedidos a la aplicacion
+# para desarrollar no hace falta: alcanza con `make dev`
+# nombre fijo: sin el, Compose usa el de la carpeta
+name: airedeabejas
+
+services:
+  app:
+    build: .
+    # si el servidor se reinicia o la aplicacion se cae, Docker la vuelve a levantar
+    restart: unless-stopped
+    env_file: .env
+    # sin "ports": solo Caddy llega a la aplicacion, por la red interna de Compose
+    expose:
+      - "8080"
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      DOMAIN: ${DOMAIN}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro,z
+      # aca Caddy guarda los certificados: si se borran, los tiene que pedir de nuevo
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - app
+
+volumes:
+  caddy_data:
+  caddy_config:

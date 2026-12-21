@@ -1,0 +1,163 @@
+package views
+
+import (
+	"strconv"
+
+	"airedeabejas/internal/business"
+)
+
+// Home es la pagina principal: todas las secciones una debajo de la otra, con el menu apuntando a cada una
+templ Home(info business.Info) {
+	@Layout(info, info.Name) {
+		@hero(info)
+		@about()
+		@session(info)
+		@care()
+		@gallery()
+		@prices()
+		@booking(info)
+		@faq()
+		@location(info)
+		if info.WhatsAppNumber != "" {
+			@whatsAppButton(info)
+		}
+	}
+}
+
+// hero es la portada: el nombre, una frase y el boton para reservar
+templ hero(info business.Info) {
+	<section class="hero">
+		<div class="container">
+			<h1>{ info.Name }</h1>
+			<p class="lead">{ info.Tagline }</p>
+			<div class="actions">
+				<a class="button" href={ templ.URL(info.BookingURL) }>Reservar turno</a>
+				<a class="button button-secondary" href="#que-es">Conocé más</a>
+			</div>
+		</div>
+	</section>
+}
+
+templ about() {
+	<section id="que-es" class="section">
+		<div class="container narrow">
+			<h2>¿Qué es?</h2>
+			<p>COMPLETAR: qué es respirar aire de colmena, contado con las palabras del dueño.</p>
+			<p>COMPLETAR: la historia del emprendimiento.</p>
+		</div>
+	</section>
+}
+
+// session muestra los datos de la sesion; los numeros salen de business.Info para no repetirlos a mano
+templ session(info business.Info) {
+	<section id="la-sesion" class="section section-alt">
+		<div class="container narrow">
+			<h2>Cómo es la sesión</h2>
+			<ul class="facts">
+				<li><strong>{ strconv.Itoa(info.SessionMinutes) } minutos</strong> por sesión</li>
+				<li><strong>Hasta { strconv.Itoa(info.PeoplePerSlot) } personas</strong> por turno</li>
+				<li><strong>Horario:</strong> { info.Schedule }</li>
+			</ul>
+			<p>COMPLETAR: qué se hace durante la sesión y qué conviene llevar.</p>
+		</div>
+	</section>
+}
+
+// care son los beneficios y las precauciones; las precauciones van siempre visibles
+templ care() {
+	<section id="cuidados" class="section">
+		<div class="container narrow">
+			<h2>Beneficios y precauciones</h2>
+			<p>COMPLETAR: qué cuentan quienes lo prueban, sin prometer curas.</p>
+			<div class="notice">
+				<h3>Antes de reservar</h3>
+				<ul>
+					<li>Es una experiencia complementaria de bienestar: no reemplaza ningún tratamiento médico.</li>
+					<li>Si tenés alergia a las picaduras de abeja o a productos de la colmena (miel, propóleo, polen), consultá antes con tu médico.</li>
+					<li>COMPLETAR: otras contraindicaciones.</li>
+				</ul>
+			</div>
+		</div>
+	</section>
+}
+
+// gallery muestra las fotos de galleryPhotos (en content.go); loading="lazy" las carga recien al acercarse
+templ gallery() {
+	<section id="galeria" class="section section-alt">
+		<div class="container">
+			<h2>Galería</h2>
+			<div class="gallery">
+				for _, p := range galleryPhotos {
+					<img src={ p.Src } alt={ p.Alt } width="600" height="400" loading="lazy"/>
+				}
+			</div>
+		</div>
+	</section>
+}
+
+templ prices() {
+	<section id="precios" class="section">
+		<div class="container narrow">
+			<h2>Precios</h2>
+			<p>COMPLETAR: precio de la sesión y, si hay, packs o precio para dos personas.</p>
+		</div>
+	</section>
+}
+
+// booking lleva a cal.com mientras no este el sistema de turnos propio (paso 2 del plan)
+templ booking(info business.Info) {
+	<section id="reservar" class="section section-accent">
+		<div class="container narrow">
+			<h2>Reservá tu turno</h2>
+			<p>
+				Horario: { info.Schedule }. Cada turno dura { strconv.Itoa(info.SessionMinutes) } minutos
+				y tiene lugar para { strconv.Itoa(info.PeoplePerSlot) } personas.
+			</p>
+			<a class="button" href={ templ.URL(info.BookingURL) }>Ver turnos disponibles</a>
+			if info.WhatsAppNumber != "" {
+				<p class="small">¿Tenés dudas? <a href={ templ.URL(info.WhatsAppURL()) }>Escribinos por WhatsApp</a>.</p>
+			}
+		</div>
+	</section>
+}
+
+// faq usa <details>, que se abre y se cierra sin JavaScript
+templ faq() {
+	<section id="preguntas" class="section">
+		<div class="container narrow">
+			<h2>Preguntas frecuentes</h2>
+			for _, q := range faqs {
+				<details class="faq-item">
+					<summary>{ q.Question }</summary>
+					<p>{ q.Answer }</p>
+				</details>
+			}
+		</div>
+	</section>
+}
+
+// location tiene la direccion y el boton "Cómo llegar", que en el celular abre la app de mapas.
+// El mapa embebido se agrega cuando este el pin exacto
+templ location(info business.Info) {
+	<section id="donde" class="section section-alt">
+		<div class="container narrow">
+			<h2>Dónde estamos</h2>
+			<p class="address">{ info.Address }</p>
+			<p><strong>Horario:</strong> { info.Schedule }</p>
+			<div class="actions">
+				<a class="button" href={ templ.URL(info.MapsURL()) } target="_blank" rel="noopener">Cómo llegar</a>
+				if info.WhatsAppNumber != "" {
+					<a class="button button-secondary" href={ templ.URL(info.WhatsAppURL()) } target="_blank" rel="noopener">WhatsApp</a>
+				}
+				if info.Email != "" {
+					<a class="button button-secondary" href={ templ.URL(info.EmailURL()) }>Email</a>
+				}
+			</div>
+		</div>
+	</section>
+}
+
+// whatsAppButton es el boton flotante que queda siempre a mano en el celular
+templ whatsAppButton(info business.Info) {
+	<a class="whatsapp-float" href={ templ.URL(info.WhatsAppURL()) } target="_blank" rel="noopener" aria-label="Escribinos por WhatsApp">WhatsApp</a>
+}

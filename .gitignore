@@ -1,0 +1,19 @@
+# configuracion local y claves: se versiona .env.example y el Makefile lo copia
+.env
+
+# binario compilado
+/bin/
+*.exe
+
+# los genera `make generate` desde views/*.templ; versionarlos permitiria que queden desactualizados
+views/*_templ.go
+# los genera `make watch`
+views/*_templ.txt
+
+# artefactos de las pruebas de Go
+*.test
+*.out
+
+# configuracion local de los editores
+.vscode/
+.idea/

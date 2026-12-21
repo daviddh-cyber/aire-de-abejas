@@ -1,0 +1,68 @@
+package views
+
+import "airedeabejas/internal/business"
+
+// Layout es la estructura comun de las paginas: cabecera con el menu, el contenido y el pie.
+// Las etiquetas og:* arman la vista previa cuando el link se comparte por WhatsApp o Instagram.
+// htmx se sirve desde /static (no desde una CDN) para que la pagina no dependa de otro sitio.
+templ Layout(info business.Info, title string) {
+	<!DOCTYPE html>
+	<html lang="es">
+		<head>
+			<meta charset="UTF-8"/>
+			<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+			<title>{ title }</title>
+			<meta name="description" content={ info.Description }/>
+			<meta property="og:type" content="website"/>
+			<meta property="og:locale" content="es_AR"/>
+			<meta property="og:title" content={ title }/>
+			<meta property="og:description" content={ info.Description }/>
+			<link rel="stylesheet" href="/static/css/styles.css"/>
+			<script src="/static/js/htmx.min.js" defer></script>
+		</head>
+		<body>
+			<header class="site-header">
+				<div class="container header-inner">
+					<a href="#inicio" class="brand">{ info.Name }</a>
+					<nav aria-label="Secciones">
+						<ul class="nav-list">
+							<li><a href="#que-es">Qué es</a></li>
+							<li><a href="#la-sesion">La sesión</a></li>
+							<li><a href="#precios">Precios</a></li>
+							<li><a href="#preguntas">Preguntas</a></li>
+							<li><a href="#donde">Dónde estamos</a></li>
+							<li><a href="#reservar" class="nav-cta">Reservar</a></li>
+						</ul>
+					</nav>
+				</div>
+			</header>
+			<main id="inicio">
+				{ children... }
+			</main>
+			@footer(info)
+		</body>
+	</html>
+}
+
+// footer es el pie de pagina con los datos de contacto y las redes que esten cargadas
+templ footer(info business.Info) {
+	<footer class="site-footer">
+		<div class="container">
+			<p class="footer-name">{ info.Name }</p>
+			<p>{ info.Address }</p>
+			<p>Horario: { info.Schedule }</p>
+			<ul class="footer-links">
+				if info.Instagram != "" {
+					<li><a href={ templ.URL(info.Instagram) } target="_blank" rel="noopener">Instagram</a></li>
+				}
+				if info.Facebook != "" {
+					<li><a href={ templ.URL(info.Facebook) } target="_blank" rel="noopener">Facebook</a></li>
+				}
+				if info.Email != "" {
+					<li><a href={ templ.URL(info.EmailURL()) }>{ info.Email }</a></li>
+				}
+			</ul>
+			<p class="small">Es una experiencia complementaria de bienestar y no reemplaza ningún tratamiento médico.</p>
+		</div>
+	</footer>
+}

@@ -1,0 +1,8 @@
+# {$DOMAIN} sale de la variable de entorno DOMAIN (ver .env)
+# con un dominio real que apunte al servidor, Caddy saca y renueva solo el certificado HTTPS
+{$DOMAIN} {
+	# comprime las respuestas para que la pagina cargue mas rapido
+	encode zstd gzip
+	# "app" es el nombre del servicio en docker-compose.yml
+	reverse_proxy app:8080
+}

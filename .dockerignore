@@ -1,0 +1,8 @@
+# lo que no tiene que entrar en la imagen de Docker
+.git
+# las claves llegan al contenedor desde env_file en docker-compose.yml, no dentro de la imagen
+.env
+bin
+# se generan adentro de la imagen con `go tool templ generate`
+views/*_templ.go
+views/*_templ.txt

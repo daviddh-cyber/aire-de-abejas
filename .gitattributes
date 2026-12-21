@@ -1,0 +1,9 @@
+# todos los archivos de texto con saltos de linea LF, se editen desde Linux o desde Windows
+* text=auto eol=lf
+
+# las imagenes son binarias: git no tiene que tocarlas
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.ico binary
